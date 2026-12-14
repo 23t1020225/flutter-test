@@ -5,11 +5,19 @@ import 'package:shop_easy/exercises/trang_cai_dat.dart';
 import 'package:shop_easy/exercises/trang_ho_so.dart';
 import 'package:shop_easy/screens/trang_gio_hang.dart';
 import 'package:shop_easy/widgets/the_san_pham.dart';
-import 'package:shop_easy/screens/trang_dasboard.dart';
 import 'package:shop_easy/screens/trang_chi_tiet_san_pham.dart';
 
 class DanhSachPage extends StatefulWidget {
-  const DanhSachPage({super.key});
+  const DanhSachPage({
+    super.key,
+    this.trongTab = false,
+    this.sanPham,
+    this.onMoGioHang,
+  });
+
+  final bool trongTab;
+  final Future<List<Product>>? sanPham;
+  final VoidCallback? onMoGioHang;
 
   @override
   State<DanhSachPage> createState() {
@@ -24,16 +32,17 @@ class _DanhSachPageState extends State<DanhSachPage> {
   late Future<List<Product>> _futureProducts;
   final List<String> categories = [
     'Tất cả',
-    'beauty',
-    'fragrances',
-    'furniture',
-    'groceries',
+    'Bánh kem',
+    'Bánh ngọt',
+    'Bánh mì',
+    'Bánh mì phô mai',
   ];
+
   @override
   void initState() {
     super.initState();
     // Gọi API 1 lần duy nhất khi màn hình khởi tạo
-    _futureProducts = getSP();
+    _futureProducts = widget.sanPham ?? getSP();
   }
 
   @override
@@ -41,7 +50,7 @@ class _DanhSachPageState extends State<DanhSachPage> {
     return Scaffold(
       appBar: block1(context),
       body: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
         child: Column(
           children: [
             block2(),
@@ -52,32 +61,48 @@ class _DanhSachPageState extends State<DanhSachPage> {
           ],
         ),
       ),
-      bottomNavigationBar: block5(),
+      bottomNavigationBar: widget.trongTab ? null : block5(),
     );
   }
 
-  // Block 1: Tiêu đề, nút dashboard và giỏ hàng
+  // Block 1: Tiêu đề và giỏ hàng
   AppBar block1(BuildContext context) {
     return AppBar(
       title: const Text('ShopEasy'),
+      automaticallyImplyLeading: false,
       actions: [
         Padding(
-          padding: EdgeInsets.only(right: 16),
+          padding: const EdgeInsets.only(right: 16),
           child: Badge(
-            label: const Text('2'),
-            child: IconButton(
+            label: ValueListenableBuilder<int>(
+              valueListenable: AddGioHang.soLuongGioHang,
+              builder: (context, soLuong, child) => Text('$soLuong'),
+            ),
+            child: IconButton.filled(
+              style: IconButton.styleFrom(
+                backgroundColor: const Color.fromARGB(255, 243, 230, 215),
+                foregroundColor: const Color(0xFF594130),
+              ),
               tooltip: 'Giỏ hàng',
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const AddGioHang()),
-                );
+                if (widget.onMoGioHang != null) {
+                  widget.onMoGioHang!();
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const AddGioHang()),
+                  );
+                }
               },
-              icon: const Icon(Icons.shopping_cart_outlined),
+              icon: const Icon(Icons.shopping_bag_outlined),
             ),
           ),
         ),
-        IconButton(
+        IconButton.filled(
+          style: IconButton.styleFrom(
+            backgroundColor: const Color.fromARGB(255, 243, 230, 215),
+            foregroundColor: const Color(0xFF594130),
+          ),
           tooltip: 'Tài khoản',
           icon: const Icon(Icons.person_outline),
           onPressed: () {
@@ -93,17 +118,28 @@ class _DanhSachPageState extends State<DanhSachPage> {
 
   // Block 2: Ô tìm kiếm
   Widget block2() {
-    return TextField(
-      onChanged: (value) {
-        setState(() {
-          _searchText = value.toLowerCase();
-        });
-      },
-      decoration: InputDecoration(
-        hintText: 'Tìm kiếm sản phẩm...',
-        prefixIcon: const Icon(Icons.search),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)),
-      ),
+    return Column(
+      children: [
+        TextField(
+          onChanged: (value) {
+            setState(() {
+              _searchText = value.toLowerCase();
+            });
+          },
+          decoration: InputDecoration(
+            hintText: 'Tìm kiếm sản phẩm...',
+            prefixIcon: const Icon(Icons.search),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(24),
+              borderSide: const BorderSide(color: Color(0xFF8B5E3C)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(24),
+              borderSide: const BorderSide(color: Color(0xFF8B5E3C), width: 2),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -116,9 +152,13 @@ class _DanhSachPageState extends State<DanhSachPage> {
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilterChip(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               label: Text(category),
+              showCheckmark: false,
               selected: _selectedCategory == category,
-              selectedColor: Colors.blue,
+              selectedColor: const Color(0xFF8B5E3C),
               labelStyle: TextStyle(
                 color: _selectedCategory == category ? Colors.white : null,
               ),
@@ -171,9 +211,10 @@ class _DanhSachPageState extends State<DanhSachPage> {
           }
           return GridView.builder(
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+              crossAxisCount: 1,
               childAspectRatio: 0.7,
               mainAxisSpacing: 8,
+              mainAxisExtent: 148,
               crossAxisSpacing: 8,
             ),
             itemCount: filteredProducts.length,
@@ -189,11 +230,11 @@ class _DanhSachPageState extends State<DanhSachPage> {
                 'icon': Icons.image_outlined,
                 'images': product.images,
                 'price':
-                    '${(product.price * 25000).round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (match) => '${match[1]}.')} đ',
+                    '${product.price.round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (match) => '${match[1]}.')} đ',
                 'oldPrice':
                     product.discountPercentage > 0 &&
                         product.discountPercentage < 100
-                    ? '${(product.price * 25000 / (1 - product.discountPercentage / 100)).round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (match) => '${match[1]}.')} đ'
+                    ? '${(product.price / (1 - product.discountPercentage / 100)).round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (match) => '${match[1]}.')} đ'
                     : '',
                 'discount': product.discountPercentage.round(),
                 'rating': product.rating,
@@ -234,22 +275,9 @@ class _DanhSachPageState extends State<DanhSachPage> {
     return NavigationBar(
       indicatorColor: Colors.transparent,
       destinations: [
-        NavigationDestination(
+        const NavigationDestination(
           icon: Icon(Icons.home_outlined),
           label: 'Trang chủ',
-        ),
-        NavigationDestination(
-          icon: IconButton(
-            tooltip: 'Quản lý dashboard',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const DashboardPage()),
-              );
-            },
-            icon: const Icon(Icons.dashboard_outlined),
-          ),
-          label: 'quản lý',
         ),
         NavigationDestination(
           icon: IconButton(

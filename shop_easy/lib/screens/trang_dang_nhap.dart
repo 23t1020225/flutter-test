@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shop_easy/API/api.dart';
-import 'package:shop_easy/screens/trang_danh_sach_san_pham.dart';
+import 'package:shop_easy/screens/trang_chu.dart';
+import 'package:shop_easy/screens/trang_tao_tai_khoan.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -10,31 +11,48 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  String _username = '';
-  String _password = '';
+  static const _mauNau = Color(0xFF743E2D);
+  static const _mauChu = Color(0xFF30221E);
+  static const _mauChuPhu = Color(0xFF6B5146);
+
+  final _username = TextEditingController();
+  final _password = TextEditingController();
+  bool _anMatKhau = true;
+  bool _dangGui = false;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[200],
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                children: [
-                  block1(), // Block 1: Biểu tượng và Tiêu đề
-                  const SizedBox(height: 24),
-                  block2(), // Block 2: Các ô nhập tài khoản và mật khẩu
-                  const SizedBox(height: 24),
-                  block3(context), // Block 3: Nút bấm đăng nhập
-                ],
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Card(
+                color: const Color(0xFFFFFDFC),
+                margin: EdgeInsets.zero,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                  side: const BorderSide(color: Color(0xFFE8D6CA)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      block1(), // Biểu tượng và tiêu đề
+                      const SizedBox(height: 20),
+                      block2(), // Ô nhập email và mật khẩu
+                      const SizedBox(height: 16),
+                      block3(), // Nút đăng nhập
+                      const SizedBox(height: 14),
+                      const Divider(height: 1, color: Color(0xFFE8D6CA)),
+                      block4(), // Nút tạo tài khoản
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -43,94 +61,205 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  // Block 1: Tiêu đề và Icon
   Widget block1() {
-    return const Column(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.lock_outline, size: 60, color: Colors.blue),
-        SizedBox(height: 12),
-        Text(
-          'ĐĂNG NHẬP HỆ THỐNG',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.blue,
+        const Row(
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: _mauNau,
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(9),
+                child: Icon(Icons.shopping_bag_outlined, color: Colors.white),
+              ),
+            ),
+            SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                'Shop Easy',
+                style: TextStyle(color: _mauNau, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        Semantics(
+          header: true,
+          child: const Text(
+            'Đăng nhập',
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              color: _mauChu,
+            ),
           ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Đăng nhập bằng email để tiếp tục mua sắm.',
+          style: TextStyle(color: _mauChuPhu),
         ),
       ],
     );
   }
 
-  // Block 2: Ô nhập liệu (TextField) tài khoản & mật khẩu
   Widget block2() {
+    const vienThuong = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+      borderSide: BorderSide(color: Color(0xFFD5C1B7)),
+    );
+    const vienKhiChon = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+      borderSide: BorderSide(color: _mauNau, width: 2),
+    );
+    const trangTri = InputDecoration(
+      filled: true,
+      fillColor: Color(0xFFFCF8F5),
+      border: vienThuong,
+      enabledBorder: vienThuong,
+      focusedBorder: vienKhiChon,
+      labelStyle: TextStyle(color: _mauChuPhu),
+      prefixIconColor: _mauChuPhu,
+      suffixIconColor: _mauChuPhu,
+      isDense: true,
+      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+    );
+
     return Column(
       children: [
         TextField(
-          onChanged: (value) {
-            setState(() {
-              _username = value;
-            });
-          },
-          decoration: InputDecoration(
-            labelText: 'Tài khoản',
-            prefixIcon: const Icon(Icons.person),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          controller: _username,
+          enabled: !_dangGui,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          cursorColor: _mauNau,
+          decoration: trangTri.copyWith(
+            labelText: 'Email',
+            prefixIcon: const Icon(Icons.mail_outline),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         TextField(
-          obscureText: true,
-          onChanged: (value) {
-            setState(() {
-              _password = value;
-            });
-          },
-          decoration: InputDecoration(
+          controller: _password,
+          enabled: !_dangGui,
+          obscureText: _anMatKhau,
+          autocorrect: false,
+          enableSuggestions: false,
+          cursorColor: _mauNau,
+          decoration: trangTri.copyWith(
             labelText: 'Mật khẩu',
-            prefixIcon: const Icon(Icons.lock),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            prefixIcon: const Icon(Icons.lock_outline),
+            suffixIcon: IconButton(
+              tooltip: _anMatKhau ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+              onPressed: _dangGui
+                  ? null
+                  : () => setState(() => _anMatKhau = !_anMatKhau),
+              icon: Icon(
+                _anMatKhau
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+              ),
+            ),
           ),
         ),
       ],
     );
   }
 
-  // Block 3: Nút bấm đăng nhập
-  Widget block3(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
-          foregroundColor: Colors.white,
-          // Tạo khoảng đệm 14 ở phía trên và phía dưới nội dung nút.
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        onPressed: () async {
-          try {
-            await guidata1(_username.trim(), _password.trim());
-          } catch (_) {
-            if (!context.mounted) return;
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Đăng nhập thất bại.')),
-            );
-            return;
-          }
+  Widget block3() {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: _mauNau,
+        foregroundColor: Colors.white,
+        minimumSize: const Size.fromHeight(48),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      onPressed: _dangGui ? null : _dangNhap,
+      child: const Text('Đăng nhập'),
+    );
+  }
 
-          if (!context.mounted) return;
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const DanhSachPage()),
-          );
-        },
-        child: const Text(
-          'Đăng nhập',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+  Future<void> _dangNhap() async {
+    if (_dangGui) return;
+
+    final email = _username.text.trim();
+    final matKhau = _password.text;
+    final messenger = ScaffoldMessenger.of(context);
+    const loiDangNhap = SnackBar(content: Text('Đăng nhập thất bại.'));
+    if (email.isEmpty || matKhau.isEmpty) {
+      messenger.showSnackBar(loiDangNhap);
+      return;
+    }
+
+    setState(() => _dangGui = true);
+    try {
+      await guidata1(email, matKhau);
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(loiDangNhap);
+      return;
+    } finally {
+      if (mounted) setState(() => _dangGui = false);
+    }
+
+    if (!mounted) return;
+    _password.clear();
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => TrangChuPage(
+          sanPham: getSP(),
+          onChonDanhMuc: (_) {},
         ),
       ),
     );
+    if (mounted) dangXuat();
+  }
+
+  Widget block4() {
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        const Text(
+          'Bạn chưa có tài khoản?',
+          style: TextStyle(color: _mauChuPhu),
+        ),
+        TextButton(
+          style: TextButton.styleFrom(foregroundColor: _mauNau),
+          onPressed: _dangGui ? null : _moTrangTaoTaiKhoan,
+          child: const Text('Tạo tài khoản'),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _moTrangTaoTaiKhoan() async {
+    final ketQua = await Navigator.of(context).push<KetQuaTaoTaiKhoan>(
+      MaterialPageRoute(
+        builder: (_) => TaoTaiKhoanPage(emailBanDau: _username.text.trim()),
+      ),
+    );
+    if (!mounted || ketQua == null) return;
+
+    _username.text = ketQua.email;
+    _password.clear();
+    final thongBao = ketQua.canXacNhanEmail
+        ? 'Hãy kiểm tra email để xác nhận tài khoản trước khi đăng nhập.'
+        : 'Đã tạo tài khoản. Bạn có thể đăng nhập ngay.';
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(thongBao)));
+  }
+
+  @override
+  void dispose() {
+    _username.dispose();
+    _password.dispose();
+    super.dispose();
   }
 }

@@ -1,9 +1,8 @@
 class Users {
-  final int id;
+  final String id;
   final String username;
   final String firstName;
   final String lastName;
-  final int age;
   final String gender;
   final String birthDate;
   final String email;
@@ -14,7 +13,6 @@ class Users {
     required this.username,
     required this.firstName,
     required this.lastName,
-    required this.age,
     required this.gender,
     required this.birthDate,
     required this.email,
@@ -23,15 +21,14 @@ class Users {
 
   factory Users.fromJson(Map<String, dynamic> json) {
     return Users(
-      id: json['id'],
-      username: json['username'],
-      firstName: json['firstName'],
-      age: (json['age'] as num).toInt(),
-      gender: json['gender'],
-      birthDate: json['birthDate'],
-      lastName: json['lastName'],
-      email: json['email'],
-      image: json['image'],
+      id: json['id'] as String,
+      username: json['username'] as String? ?? '',
+      firstName: json['first_name'] as String? ?? '',
+      lastName: json['last_name'] as String? ?? '',
+      gender: json['gender'] as String? ?? '',
+      birthDate: json['birth_date'] as String? ?? '',
+      email: json['email'] as String? ?? '',
+      image: json['avatar_url'] as String? ?? '',
     );
   }
 }

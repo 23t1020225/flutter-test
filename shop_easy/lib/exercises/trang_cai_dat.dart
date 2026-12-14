@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:shop_easy/API/api.dart';
 import 'package:shop_easy/exercises/trang_ho_so.dart';
 import 'package:shop_easy/exercises/trang_du_lich.dart';
-import 'package:shop_easy/exercises/bo_dem.dart';
 import 'package:shop_easy/screens/trang_dang_nhap.dart';
 
 class CaiDatScreen extends StatefulWidget {
-  const CaiDatScreen({super.key});
+  const CaiDatScreen({super.key, this.trongTab = false});
+
+  final bool trongTab;
 
   @override
   State<CaiDatScreen> createState() => _CaiDatScreenState();
@@ -19,10 +21,12 @@ class _CaiDatScreenState extends State<CaiDatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ThemeData giaoDien = Theme.of(context)
-        .copyWith(scaffoldBackgroundColor: Colors.grey[200]);
-    if (_cheDoToi==true) {
-      giaoDien = ThemeData.dark(); // Chế độ tối: màu hồng
+    ThemeData giaoDien = Theme.of(context);
+    if (_cheDoToi == true) {
+      giaoDien = ThemeData.dark();
+      //     .copyWith(
+      //   scaffoldBackgroundColor: Colors.indigo[900],
+      // ); // Chế độ tối: màu hồng
     }
 
     return Theme(
@@ -31,6 +35,7 @@ class _CaiDatScreenState extends State<CaiDatScreen> {
         builder: (BuildContext context) {
           return Scaffold(
             appBar: AppBar(
+              automaticallyImplyLeading: !widget.trongTab,
               title: const Text('Màn hình Cài đặt'),
               centerTitle: true,
             ),
@@ -121,18 +126,6 @@ class _CaiDatScreenState extends State<CaiDatScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const MyPage()),
-            );
-          },
-        ),
-        const Divider(height: 1, indent: 16, endIndent: 16),
-        ListTile(
-          leading: const Icon(Icons.add_circle_outline, color: Colors.indigo),
-          title: const Text('Bộ đếm & Danh bạ (Counter)'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const MyCounter()),
             );
           },
         ),
@@ -256,10 +249,12 @@ class _CaiDatScreenState extends State<CaiDatScreen> {
             ),
             TextButton(
               onPressed: () {
+                dangXuat();
                 Navigator.of(context).pop();
-                Navigator.pushReplacement(
+                Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(builder: (context) => const LoginPage()),
+                  (_) => false,
                 );
               },
               child: const Text('Đồng ý', style: TextStyle(color: Colors.red)),

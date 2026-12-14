@@ -21,7 +21,6 @@ class _Myin4State extends State<Myin4> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[200],
       appBar: AppBar(title: const Text('Thẻ hồ sơ cá nhân'), centerTitle: true),
       body: Center(
         child: Padding(
@@ -68,14 +67,13 @@ class _Myin4State extends State<Myin4> {
           child: FutureBuilder<Users>(
             future: _futureUser,
             builder: (context, snapshot) {
+              final image = snapshot.data?.image ?? '';
               return CircleAvatar(
                 radius: 40,
-                backgroundImage: snapshot.hasData
-                    ? NetworkImage(snapshot.data!.image)
+                backgroundImage: image.isNotEmpty ? NetworkImage(image) : null,
+                child: image.isEmpty
+                    ? const Icon(Icons.person, size: 40, color: Colors.white)
                     : null,
-                child: snapshot.hasData
-                    ? null
-                    : const Icon(Icons.person, size: 40, color: Colors.white),
               );
             },
           ),
@@ -110,7 +108,7 @@ class _Myin4State extends State<Myin4> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Tuổi: ${user.age.toString()}',
+              'Tuổi: ${user.birthDate.toString()}',
               style: const TextStyle(color: Colors.black, fontSize: 16),
             ),
             Text(
