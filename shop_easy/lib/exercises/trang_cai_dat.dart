@@ -22,7 +22,10 @@ class _CaiDatScreenState extends State<CaiDatScreen> {
     ThemeData giaoDien = Theme.of(context)
         .copyWith(scaffoldBackgroundColor: Colors.grey[200]);
     if (_cheDoToi==true) {
-      giaoDien = ThemeData.dark(); // Chế độ tối: màu hồng
+      giaoDien = ThemeData.dark();
+  //     .copyWith(
+  //   scaffoldBackgroundColor: Colors.indigo[900],
+  // ); // Chế độ tối: màu hồng
     }
 
     return Theme(

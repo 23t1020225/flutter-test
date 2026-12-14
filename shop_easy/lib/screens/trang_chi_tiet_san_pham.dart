@@ -229,6 +229,11 @@ class _ChiTietSPState extends State<ChiTietSP> {
           children: [
             Expanded(
               child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -245,6 +250,9 @@ class _ChiTietSPState extends State<ChiTietSP> {
             Expanded(
               child: FilledButton(
                 style: FilledButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   backgroundColor: Colors.blue,
                 ),
                 onPressed: () {

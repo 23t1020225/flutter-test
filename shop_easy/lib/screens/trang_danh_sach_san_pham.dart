@@ -24,10 +24,9 @@ class _DanhSachPageState extends State<DanhSachPage> {
   late Future<List<Product>> _futureProducts;
   final List<String> categories = [
     'Tất cả',
-    'beauty',
-    'fragrances',
-    'furniture',
-    'groceries',
+    'Bánh kem',
+    'Bánh ngọt',
+    'Bánh mì',
   ];
   @override
   void initState() {
@@ -60,6 +59,7 @@ class _DanhSachPageState extends State<DanhSachPage> {
   AppBar block1(BuildContext context) {
     return AppBar(
       title: const Text('ShopEasy'),
+      automaticallyImplyLeading: false,
       actions: [
         Padding(
           padding: EdgeInsets.only(right: 16),
@@ -116,6 +116,10 @@ class _DanhSachPageState extends State<DanhSachPage> {
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilterChip(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              
               label: Text(category),
               selected: _selectedCategory == category,
               selectedColor: Colors.blue,
@@ -171,10 +175,10 @@ class _DanhSachPageState extends State<DanhSachPage> {
           }
           return GridView.builder(
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 0.7,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
+              crossAxisCount: 2,//	Hiển thị 2 cột
+              childAspectRatio: 0.7,//	Tỉ lệ chiều rộng / chiều cao của mỗi ô
+              mainAxisSpacing: 8,//	Khoảng cách theo chiều dọc giữa hai hàng.
+              crossAxisSpacing: 8,//Khoảng cách theo chiều ngang giữa hai cột.
             ),
             itemCount: filteredProducts.length,
             itemBuilder: (context, index) {
@@ -189,11 +193,11 @@ class _DanhSachPageState extends State<DanhSachPage> {
                 'icon': Icons.image_outlined,
                 'images': product.images,
                 'price':
-                    '${(product.price * 25000).round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (match) => '${match[1]}.')} đ',
+                    '${product.price.round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (match) => '${match[1]}.')} đ',
                 'oldPrice':
                     product.discountPercentage > 0 &&
                         product.discountPercentage < 100
-                    ? '${(product.price * 25000 / (1 - product.discountPercentage / 100)).round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (match) => '${match[1]}.')} đ'
+                    ? '${(product.price / (1 - product.discountPercentage / 100)).round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (match) => '${match[1]}.')} đ'
                     : '',
                 'discount': product.discountPercentage.round(),
                 'rating': product.rating,

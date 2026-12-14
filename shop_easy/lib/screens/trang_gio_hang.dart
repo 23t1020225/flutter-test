@@ -32,7 +32,7 @@ class _AddGioHangState extends State<AddGioHang> {
           products.add({
             'id': p.id,
             'name': p.title,
-            'price': (p.price * 25000).round(),
+            'price': p.price.round(),
             'quantity': 1,
             'imageUrl': p.thumbnail,
           });

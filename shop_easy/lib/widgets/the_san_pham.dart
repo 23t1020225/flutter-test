@@ -10,6 +10,9 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      shape: RoundedRectangleBorder(      
+        borderRadius: BorderRadius.circular(12),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -122,6 +125,9 @@ class ProductCard extends StatelessWidget {
               padding: const EdgeInsets.all(8),
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                   backgroundColor: Colors.blue,
                   foregroundColor: Colors.white,
                   side: const BorderSide(color: Colors.blue),
