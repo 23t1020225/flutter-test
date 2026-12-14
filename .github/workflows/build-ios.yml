@@ -21,14 +21,25 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Show Flutter version
-        run: flutter --version
+      - name: Configure Flutter & show environment
+        run: |
+          flutter config --enable-swift-package-manager
+          flutter --version
+          xcodebuild -version
 
       - name: Install Dart/Flutter dependencies
         run: flutter pub get
 
       - name: Build iOS release (no codesign)
-        run: flutter build ios --release --no-codesign
+        run: |
+          set -o pipefail
+          if ! flutter build ios --release --no-codesign 2>&1 | tee ios_build.log; then
+            ERR_SUMMARY=$(grep -E "(Error|error:|FAILED|Exception|fatal error|Signing|Swift|CocoaPods|pod )" ios_build.log | tail -n 20 | tr '\n' ' ')
+            TAIL_SUMMARY=$(tail -n 20 ios_build.log | tr '\n' ' ')
+            echo "::error title=iOS Build Errors::${ERR_SUMMARY}"
+            echo "::error title=iOS Build Tail::${TAIL_SUMMARY}"
+            exit 1
+          fi
 
       - name: Package Runner.app into .ipa
         run: |
