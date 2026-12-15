@@ -1,0 +1,76 @@
+name: Build ShopEasy iOS IPA (Unsigned)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-15-intel
+    defaults:
+      run:
+        working-directory: shop_easy
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Configure Flutter & show environment
+        run: |
+          flutter config --enable-swift-package-manager
+          flutter --version
+          xcodebuild -version
+
+      - name: Install dependencies & prepare iOS config
+        run: |
+          flutter pub get
+          flutter precache --ios
+          flutter build ios --release --no-codesign --config-only
+
+      - name: Build unsigned iOS Runner.app via xcodebuild
+        run: |
+          set -o pipefail
+          if ! xcodebuild \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/ios_derived \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            EXPANDED_CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_STYLE=Manual \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            DEVELOPMENT_TEAM="" \
+            build 2>&1 | tee ios_build.log; then
+            ERR_SUMMARY=$(grep -E "(error:|FAILED|Exception|fatal error|Signing)" ios_build.log | tail -n 20 | tr '\n' ' ')
+            TAIL_SUMMARY=$(tail -n 20 ios_build.log | tr '\n' ' ')
+            echo "::error title=iOS Build Errors::${ERR_SUMMARY}"
+            echo "::error title=iOS Build Tail::${TAIL_SUMMARY}"
+            exit 1
+          fi
+
+      - name: Package Runner.app into .ipa
+        run: |
+          APP_PATH="build/ios_derived/Build/Products/Release-iphoneos/Runner.app"
+          test -d "$APP_PATH"
+          mkdir -p build/ios/ipa/Payload
+          cp -r "$APP_PATH" build/ios/ipa/Payload/
+          cd build/ios/ipa
+          zip -r shop_easy-unsigned.ipa Payload
+          ls -lh shop_easy-unsigned.ipa
+
+      - name: Upload .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shop_easy-ios-ipa
+          path: shop_easy/build/ios/ipa/shop_easy-unsigned.ipa
+          retention-days: 14
