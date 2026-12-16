@@ -4,10 +4,20 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Chọn máy macOS (đổi nếu máy mặc định bị nghẽn)'
+        required: false
+        default: 'macos-15'
+        type: choice
+        options:
+          - macos-15
+          - macos-latest
+          - macos-15-intel
 
 jobs:
   build-ios:
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     defaults:
       run:
         working-directory: shop_easy
