@@ -197,8 +197,9 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     setState(() => _dangGui = true);
+    late final bool laAdmin;
     try {
-      await guidata1(email, matKhau);
+      laAdmin = await guidata1(email, matKhau);
     } catch (_) {
       if (!mounted) return;
       messenger.showSnackBar(loiDangNhap);
@@ -215,6 +216,7 @@ class _LoginPageState extends State<LoginPage> {
         builder: (_) => TrangChuPage(
           sanPham: getSP(),
           onChonDanhMuc: (_) {},
+          laAdmin: laAdmin,
         ),
       ),
     );

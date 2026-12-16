@@ -3,199 +3,112 @@ import 'package:shop_easy/API/api.dart';
 import 'package:shop_easy/data/Users.dart';
 
 class Myin4 extends StatefulWidget {
-  const Myin4({super.key});
+  const Myin4({super.key, this.hoSo, this.laAdmin});
+
+  final Future<Users>? hoSo;
+  final bool? laAdmin;
 
   @override
   State<Myin4> createState() => _Myin4State();
 }
 
 class _Myin4State extends State<Myin4> {
-  late Future<Users> _futureUser;
+  late Future<Users> _hoSo;
 
   @override
   void initState() {
     super.initState();
-    _futureUser = getProfile();
+    _hoSo = widget.hoSo ?? getProfile();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Thẻ hồ sơ cá nhân'), centerTitle: true),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Card(
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                block1(),
-                const SizedBox(height: 48),
-                block2(),
-                const SizedBox(height: 24),
-                block3(),
-                const SizedBox(height: 16),
-                const Divider(height: 1),
-                block4(),
-              ],
-            ),
+      appBar: AppBar(title: const Text('Thông tin của tôi')),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [block1()],
           ),
         ),
       ),
     );
   }
 
-  // Ảnh bìa và ảnh đại diện từ API
   Widget block1() {
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.bottomCenter,
-      children: [
-        Container(
-          height: 120,
-          decoration: const BoxDecoration(
-            color: Colors.blueGrey,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          ),
-        ),
-        Positioned(
-          bottom: -40,
-          child: FutureBuilder<Users>(
-            future: _futureUser,
-            builder: (context, snapshot) {
-              final image = snapshot.data?.image ?? '';
-              return CircleAvatar(
-                radius: 40,
-                backgroundImage: image.isNotEmpty ? NetworkImage(image) : null,
-                child: image.isEmpty
-                    ? const Icon(Icons.person, size: 40, color: Colors.white)
-                    : null,
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Họ tên và email từ API
-  Widget block2() {
     return FutureBuilder<Users>(
-      future: _futureUser,
+      future: _hoSo,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const CircularProgressIndicator();
-        }
-        if (snapshot.hasError) {
-          return TextButton(
-            onPressed: () {
-              setState(() => _futureUser = getProfile());
-            },
-            child: const Text('Không tải được hồ sơ. Nhấn để thử lại.'),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
-        final user = snapshot.data!;
-        return Column(
-          children: [
-            Text(
-              '${user.firstName} ${user.lastName}',
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        final taiKhoan = snapshot.data ?? taiKhoanDangNhap;
+        final laAdmin = widget.laAdmin ?? laQuanTriVien;
+        return Card(
+          margin: EdgeInsets.zero,
+          elevation: 0,
+          color: const Color(0xFFFFFDFB),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(17),
+            side: const BorderSide(color: Color(0xFFE8D7CB)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (taiKhoan != null) block2(taiKhoan, laAdmin),
+                if (snapshot.hasError)
+                  TextButton(
+                    onPressed: () => setState(() => _hoSo = getProfile()),
+                    child: const Text('Không tải được hồ sơ. Thử lại'),
+                  ),
+              ],
             ),
-            const SizedBox(height: 4),
-            Text(
-              'Tuổi: ${user.birthDate.toString()}',
-              style: const TextStyle(color: Colors.black, fontSize: 16),
-            ),
-            Text(
-              'Giới tính: ${user.gender}',
-              style: const TextStyle(color: Colors.black, fontSize: 16),
-            ),
-            Text(
-              'Ngày sinh: ${user.birthDate}',
-              style: const TextStyle(color: Colors.black, fontSize: 16),
-            ),
-            Text(
-              'Email: ${user.email}',
-              style: const TextStyle(color: Colors.black, fontSize: 16),
-            ),
-          ],
+          ),
         );
       },
     );
   }
 
-  // Yêu cầu 4: Ba cột số liệu chia đều chiều ngang
-  Widget block3() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: Row(
-        children: [
-          statColumn('120', 'Bài viết'),
-          statColumn('2.5K', 'Người theo dõi'),
-          statColumn('150', 'Đang theo dõi'),
-        ],
-      ),
+  Widget block2(Users taiKhoan, bool laAdmin) {
+    final ten = taiKhoan.tenHienThi;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (taiKhoan.image.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: CircleAvatar(
+              radius: 28,
+              foregroundImage: NetworkImage(taiKhoan.image),
+              child: const Icon(Icons.person_outline),
+            ),
+          ),
+        _dongThongTin('Họ tên', ten == taiKhoan.email ? 'Chưa cập nhật' : ten),
+        _dongThongTin('Email', taiKhoan.email),
+        _dongThongTin('Vai trò', laAdmin ? 'Quản trị viên' : 'Khách hàng'),
+        if (taiKhoan.gender.isNotEmpty)
+          _dongThongTin('Giới tính', taiKhoan.gender),
+        if (taiKhoan.birthDate.isNotEmpty)
+          _dongThongTin('Ngày sinh', taiKhoan.birthDate),
+      ],
     );
   }
 
-  // Yêu cầu 5: Hai nút ở đáy thẻ theo tỉ lệ 3:2
-  Widget block4() {
+  Widget _dongThongTin(String nhan, String noiDung) {
     return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3, // Tỉ lệ 3
-            child: ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: const Text('Theo dõi'),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 2, // Tỉ lệ 2
-            child: OutlinedButton(
-              onPressed: () {},
-              style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: const Text('Nhắn tin'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Hàm tái sử dụng cho block3 để code gọn hơn
-  Widget statColumn(String number, String label) {
-    return Expanded(
+      padding: const EdgeInsets.only(bottom: 10),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            number,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(color: Colors.grey, fontSize: 12),
-            textAlign: TextAlign.center,
-          ),
+          Text(nhan, style: const TextStyle(color: Color(0xFF674E43))),
+          SelectableText(noiDung),
         ],
       ),
     );

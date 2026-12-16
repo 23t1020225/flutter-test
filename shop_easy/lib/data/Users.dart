@@ -8,6 +8,13 @@ class Users {
   final String email;
   final String image;
 
+  String get tenHienThi {
+    final hoTen = '${firstName.trim()} ${lastName.trim()}'.trim();
+    if (hoTen.isNotEmpty) return hoTen;
+    if (username.trim().isNotEmpty) return username.trim();
+    return email;
+  }
+
   Users({
     required this.id,
     required this.username,

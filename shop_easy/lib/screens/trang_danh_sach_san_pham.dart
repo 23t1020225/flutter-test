@@ -3,6 +3,7 @@ import 'package:shop_easy/API/api.dart';
 import 'package:shop_easy/data/product.dart';
 import 'package:shop_easy/exercises/trang_cai_dat.dart';
 import 'package:shop_easy/exercises/trang_ho_so.dart';
+import 'package:shop_easy/screens/trang_don_hang_cua_toi.dart';
 import 'package:shop_easy/screens/trang_gio_hang.dart';
 import 'package:shop_easy/widgets/the_san_pham.dart';
 import 'package:shop_easy/screens/trang_chi_tiet_san_pham.dart';
@@ -68,7 +69,34 @@ class _DanhSachPageState extends State<DanhSachPage> {
   // Block 1: Tiêu đề và giỏ hàng
   AppBar block1(BuildContext context) {
     return AppBar(
-      title: const Text('ShopEasy'),
+      title: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3E6D7),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.storefront_outlined,
+              size: 19,
+              color: Color(0xFF743E2D),
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Flexible(
+            child: Text(
+              'ShopHuyTran',
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Color(0xFF743E2D),
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
       automaticallyImplyLeading: false,
       actions: [
         Padding(
@@ -103,12 +131,12 @@ class _DanhSachPageState extends State<DanhSachPage> {
             backgroundColor: const Color.fromARGB(255, 243, 230, 215),
             foregroundColor: const Color(0xFF594130),
           ),
-          tooltip: 'Tài khoản',
-          icon: const Icon(Icons.person_outline),
+          tooltip: 'lịch sử đơn hàng',
+          icon: const Icon(Icons.receipt_long_outlined),
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const Myin4()),
+              MaterialPageRoute(builder: (context) => const TrangDonHangCuaToi()),
             );
           },
         ),

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:shop_easy/admin/trang_dasboard.dart';
 import 'package:shop_easy/data/product.dart';
 import 'package:shop_easy/exercises/trang_cai_dat.dart';
 import 'package:shop_easy/exercises/trang_ho_so.dart';
 import 'package:shop_easy/screens/trang_danh_sach_san_pham.dart';
+import 'package:shop_easy/screens/trang_don_hang_cua_toi.dart';
 import 'package:shop_easy/screens/trang_gio_hang.dart';
 
 class TrangChuPage extends StatefulWidget {
@@ -10,10 +12,12 @@ class TrangChuPage extends StatefulWidget {
     super.key,
     required this.sanPham,
     required this.onChonDanhMuc,
+    this.laAdmin = false,
   });
 
   final Future<List<Product>> sanPham;
   final ValueChanged<String> onChonDanhMuc;
+  final bool laAdmin;
 
   @override
   State<TrangChuPage> createState() => _TrangChuPageState();
@@ -70,7 +74,9 @@ class _TrangChuPageState extends State<TrangChuPage> {
             AddGioHang(onTiepTucMuaSam: () => _doiTab(1))
           else
             const SizedBox.shrink(),
-          const CaiDatScreen(trongTab: true),
+          CaiDatScreen(trongTab: true, laAdmin: widget.laAdmin),
+          if (widget.laAdmin)
+            TrangQuanTriPage(sanPhamBanDau: widget.sanPham),
         ],
       ),
       bottomNavigationBar: block4(),
@@ -80,7 +86,34 @@ class _TrangChuPageState extends State<TrangChuPage> {
   // Block 0: AppBar
   AppBar block0(BuildContext context) {
     return AppBar(
-      title: const Text('ShopEasy'),
+      title: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3E6D7),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.storefront_outlined,
+              size: 19,
+              color: Color(0xFF743E2D),
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Flexible(
+            child: Text(
+              'ShopHuyTran',
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Color(0xFF743E2D),
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
       automaticallyImplyLeading: false,
       actions: [
         Padding(
@@ -106,12 +139,12 @@ class _TrangChuPageState extends State<TrangChuPage> {
             backgroundColor: const Color.fromARGB(255, 243, 230, 215),
             foregroundColor: const Color(0xFF594130),
           ),
-          tooltip: 'Tài khoản',
-          icon: const Icon(Icons.person_outline),
+          tooltip: 'lịch sử đơn hàng',
+          icon: const Icon(Icons.receipt_long_outlined),
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const Myin4()),
+              MaterialPageRoute(builder: (context) => const TrangDonHangCuaToi()),
             );
           },
         ),
@@ -307,27 +340,53 @@ class _TrangChuPageState extends State<TrangChuPage> {
 
   // Block 4: Thanh điều hướng dùng chung.
   Widget block4() {
-    return NavigationBar(
-      selectedIndex: _tab,
-      onDestinationSelected: _doiTab,
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          label: 'Trang chủ',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.grid_view_outlined),
-          label: 'Sản phẩm',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.shopping_cart_outlined),
-          label: 'Giỏ hàng',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.settings_outlined),
-          label: 'Cài đặt',
-        ),
-      ],
+    const mauTab = WidgetStateProperty<Color?>.fromMap({
+      WidgetState.disabled: null,
+      WidgetState.selected: _mauNau,
+      WidgetState.any: Color(0xFF68564E),
+    });
+    final kieuChuTab = Theme.of(context).textTheme.labelMedium;
+
+    return NavigationBarTheme(
+      data: NavigationBarThemeData(
+        iconTheme: WidgetStateProperty.resolveWith((trangThai) {
+          final mau = mauTab.resolve(trangThai);
+          return mau == null ? null : IconThemeData(color: mau);
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((trangThai) {
+          final mau = mauTab.resolve(trangThai);
+          return mau == null ? null : kieuChuTab?.copyWith(color: mau);
+        }),
+      ),
+      child: NavigationBar(
+        backgroundColor: const Color(0xFFFFFDFA),
+        indicatorColor: const Color(0xFFF3E6D7),
+        selectedIndex: _tab,
+        onDestinationSelected: _doiTab,
+        destinations: [
+          const NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            label: 'Trang chủ',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.grid_view_outlined),
+            label: 'Sản phẩm',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.shopping_cart_outlined),
+            label: 'Giỏ hàng',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            label: 'Cài đặt',
+          ),
+          if (widget.laAdmin)
+            const NavigationDestination(
+              icon: Icon(Icons.admin_panel_settings_outlined),
+              label: 'Quản trị',
+            ),
+        ],
+      ),
     );
   }
 

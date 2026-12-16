@@ -10,16 +10,16 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  MaterialApp(
+    return MaterialApp(
       theme: ThemeData(
         appBarTheme: const AppBarTheme(
           backgroundColor: Color.fromARGB(255, 255, 255, 255),
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: 0,
-           actionsPadding: EdgeInsets.only(right: 10),
+          actionsPadding: EdgeInsets.only(right: 10),
         ),
         navigationBarTheme: const NavigationBarThemeData(
-          backgroundColor: Color.fromARGB(255, 255, 255, 255),
+          backgroundColor: Colors.white,
         ),
         scaffoldBackgroundColor: const Color(0xFFF8F5F2),
       ),

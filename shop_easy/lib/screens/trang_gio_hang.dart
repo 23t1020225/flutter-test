@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:shop_easy/API/api.dart';
 import 'package:shop_easy/exercises/trang_ho_so.dart';
+import 'package:shop_easy/screens/trang_don_hang_cua_toi.dart' show TrangDonHangCuaToi;
 
 class AddGioHang extends StatefulWidget {
   const AddGioHang({super.key, this.productId, this.onTiepTucMuaSam});
@@ -67,27 +68,18 @@ class _AddGioHangState extends State<AddGioHang> {
       final items = products.map((p) {
         final soLuong = p['quantity'] as int;
         soLuongDat[p] = soLuong;
-        return {
-          'product_id': p['id'] as int,
-          'quantity': soLuong,
-        };
+        return {'product_id': p['id'] as int, 'quantity': soLuong};
       }).toList();
 
       final tongTien = subtotal + shipping;
-      final gio = jsonEncode([items, tongTien]);
-      if (_yeuCauDatHang?.gio != gio) {
-        final random = Random.secure();
-        final ma = List.generate(
-          16,
-          (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-        ).join();
-        _yeuCauDatHang = (gio: gio, ma: ma);
-      }
-
-      await datHang(items, maYeuCau: _yeuCauDatHang!.ma, tongTien: tongTien);
+      await datHang(
+        items,
+        maYeuCau: _layMaYeuCau(items, tongTien),
+        tongTien: tongTien,
+      );
 
       _yeuCauDatHang = null;
-      // Giữ lại các món được thêm vào giỏ trong lúc đang lưu đơn.
+      // Giữ lại sản phẩm được thêm trong lúc chờ lưu đơn.
       products.removeWhere((p) {
         final conLai = (p['quantity'] as int) - (soLuongDat[p] ?? 0);
         p['quantity'] = conLai;
@@ -106,6 +98,20 @@ class _AddGioHangState extends State<AddGioHang> {
     } finally {
       _dangThanhToan.value = false;
     }
+  }
+
+  // Lấy mã UUID gửi cho Supabase khi đặt hàng.
+  String _layMaYeuCau(List<Map<String, int>> items, int tongTien) {
+    final gio = jsonEncode([taiKhoanDangNhap?.id, items, tongTien]);
+    final yeuCauCu = _yeuCauDatHang;
+    if (yeuCauCu != null && yeuCauCu.gio == gio) return yeuCauCu.ma;
+    final random = Random.secure();
+    final kyTu = List.generate(32, (_) => random.nextInt(16).toRadixString(16));
+    kyTu[12] = '4';
+    kyTu[16] = (8 + random.nextInt(4)).toRadixString(16);
+    final ma = kyTu.join();
+    _yeuCauDatHang = (gio: gio, ma: ma);
+    return ma;
   }
 
   // Tính tổng số lượng sản phẩm
@@ -163,7 +169,34 @@ class _AddGioHangState extends State<AddGioHang> {
   // Block 0: AppBar đồng bộ
   AppBar block0(BuildContext context) {
     return AppBar(
-      title: const Text('ShopEasy'),
+      title: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3E6D7),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.storefront_outlined,
+              size: 19,
+              color: Color(0xFF743E2D),
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Flexible(
+            child: Text(
+              'ShopHuyTran',
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Color(0xFF743E2D),
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
       automaticallyImplyLeading: widget.onTiepTucMuaSam == null,
       actions: [
         Padding(
@@ -187,12 +220,12 @@ class _AddGioHangState extends State<AddGioHang> {
             backgroundColor: const Color.fromARGB(255, 243, 230, 215),
             foregroundColor: const Color(0xFF594130),
           ),
-          tooltip: 'Tài khoản',
-          icon: const Icon(Icons.person_outline),
+          tooltip: 'lịch sử đơn hàng',
+          icon: const Icon(Icons.receipt_long_outlined),
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const Myin4()),
+              MaterialPageRoute(builder: (context) => const TrangDonHangCuaToi()),
             );
           },
         ),
@@ -325,8 +358,10 @@ class _AddGioHangState extends State<AddGioHang> {
                               IconButton(
                                 icon: const Icon(Icons.add_circle_outline),
                                 color: mauChinh,
-                                onPressed: () =>
-                                    setState(() => p['quantity']++),
+                                onPressed: () {
+                                  setState(() => p['quantity']++);
+                                  AddGioHang.soLuongGioHang.value =totalQuantity;
+                                },
                               ),
                             ],
                           ),

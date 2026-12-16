@@ -1,231 +1,139 @@
 import 'package:flutter/material.dart';
 import 'package:shop_easy/API/api.dart';
+import 'package:shop_easy/admin/trang_don_hang.dart';
+import 'package:shop_easy/data/Users.dart';
 import 'package:shop_easy/exercises/trang_ho_so.dart';
-import 'package:shop_easy/exercises/trang_du_lich.dart';
 import 'package:shop_easy/screens/trang_dang_nhap.dart';
+import 'package:shop_easy/screens/trang_don_hang_cua_toi.dart';
 
 class CaiDatScreen extends StatefulWidget {
-  const CaiDatScreen({super.key, this.trongTab = false});
+  const CaiDatScreen({super.key, this.trongTab = false, this.laAdmin});
 
   final bool trongTab;
+  final bool? laAdmin;
 
   @override
   State<CaiDatScreen> createState() => _CaiDatScreenState();
 }
 
 class _CaiDatScreenState extends State<CaiDatScreen> {
-  // Khai báo trạng thái cho các công tắc (Switch)
-  bool _nhanThongBao = true;
-  bool _cheDoToi = false;
-  bool _nhoDangNhap = true;
+  static const _mauNau = Color(0xFF743E2D);
+  static const _mauChuPhu = Color(0xFF674E43);
+  static const _mauThe = Color(0xFFFFFDFB);
+  static const _mauVien = Color(0xFFE8D7CB);
+  static const _mauDo = Color(0xFF943A33);
+
+  late final Future<Users> _hoSo;
+
+  bool get _laAdmin => widget.laAdmin ?? laQuanTriVien;
+
+  @override
+  void initState() {
+    super.initState();
+    _hoSo = getProfile();
+  }
 
   @override
   Widget build(BuildContext context) {
-    ThemeData giaoDien = Theme.of(context);
-    if (_cheDoToi == true) {
-      giaoDien = ThemeData.dark();
-      //     .copyWith(
-      //   scaffoldBackgroundColor: Colors.indigo[900],
-      // ); // Chế độ tối: màu hồng
-    }
-
-    return Theme(
-      data: giaoDien,
-      child: Builder(
-        builder: (BuildContext context) {
-          return Scaffold(
-            appBar: AppBar(
-              automaticallyImplyLeading: !widget.trongTab,
-              title: const Text('Màn hình Cài đặt'),
-              centerTitle: true,
-            ),
-            body: ListView(
-              padding: const EdgeInsets.all(16.0),
-              children: [
-                Card(
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      block1(), // Nhóm 1: TÀI KHOẢN (SwitchListTile)
-                      const Divider(height: 1),
-                      block2(
-                        context,
-                      ), // Nhóm 2: ỨNG DỤNG (ListTile & BottomSheet)
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                block3(context), // Nút Đăng xuất viền đỏ ở cuối
-              ],
-            ),
-          );
-        },
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: !widget.trongTab,
+        title: const Text('Cài đặt'),
       ),
-    );
-  }
-
-  // Yêu cầu 1 & 2: Nhóm TÀI KHOẢN dùng SwitchListTile, thay đổi trạng thái ngay lập tức
-  Widget block1() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader('TÀI KHOẢN'),
-        SwitchListTile(
-          title: const Text('Nhận thông báo'),
-          value: _nhanThongBao,
-          onChanged: (bool value) {
-            setState(() {
-              _nhanThongBao = value;
-            });
-          },
-        ),
-        const Divider(height: 1, indent: 16, endIndent: 16),
-        SwitchListTile(
-          title: const Text('Chế độ tối'),
-          value: _cheDoToi,
-          onChanged: (bool value) {
-            setState(() {
-              _cheDoToi = value;
-            });
-          },
-        ),
-        const Divider(height: 1, indent: 16, endIndent: 16),
-        SwitchListTile(
-          title: const Text('Nhớ đăng nhập'),
-          value: _nhoDangNhap,
-          onChanged: (bool value) {
-            setState(() {
-              _nhoDangNhap = value;
-            });
-          },
-        ),
-        const Divider(height: 1, indent: 16, endIndent: 16),
-        // Mục mới thêm vào để link sang trang Thẻ hồ sơ cá nhân
-        ListTile(
-          leading: const Icon(Icons.person, color: Colors.blue),
-          title: const Text('Thông tin của tôi'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () {
-            // Lệnh điều hướng sang trang Myin4
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const Myin4()),
-            );
-          },
-        ),
-        const Divider(height: 1, indent: 16, endIndent: 16),
-        ListTile(
-          leading: const Icon(Icons.travel_explore, color: Colors.teal),
-          title: const Text('Trang du lịch Vancouver'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const MyPage()),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  // Yêu cầu 3 & 4: Nhóm ỨNG DỤNG dùng ListTile có mũi tên, bấm vào hiện BottomSheet, không có kẻ ngang ở cuối nhóm
-  Widget block2(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader('ỨNG DỤNG'),
-        ListTile(
-          title: const Text('Ngôn ngữ'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _showBottomSheet(context, 'Ngôn ngữ'),
-        ),
-        const Divider(height: 1, indent: 16, endIndent: 16),
-        ListTile(
-          title: const Text('Cỡ chữ'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _showBottomSheet(context, 'Cỡ chữ'),
-        ),
-        const Divider(height: 1, indent: 16, endIndent: 16),
-        ListTile(
-          title: const Text('Về ứng dụng'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _showBottomSheet(context, 'Về ứng dụng'),
-        ),
-      ],
-    );
-  }
-
-  // Yêu cầu 5: Nút Đăng xuất viền đỏ ở cuối, bấm vào hiện AlertDialog xác nhận
-  Widget block3(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Colors.red),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-        ),
-        onPressed: () => _showLogoutDialog(context),
-        child: const Text(
-          'Đăng xuất',
-          style: TextStyle(
-            color: Colors.red,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
-
-  // Hàm tái sử dụng cho tiêu đề nhóm (chữ in hoa nhỏ màu xám)
-  Widget _buildSectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.bold,
-          color: Colors.grey,
-        ),
-      ),
-    );
-  }
-
-  // Hàm hiển thị BottomSheet khi nhấn vào các mục ứng dụng
-  void _showBottomSheet(BuildContext context, String title) {
-    showModalBottomSheet(
-      context: context,
-      builder: (BuildContext context) {
-        return Container(
-          padding: const EdgeInsets.all(20),
-          height: 200,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
             children: [
-              Text(
-                'Chọn giá trị cho $title',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+              block1(),
+              const SizedBox(height: 18),
+              block2(),
+              const SizedBox(height: 16),
+              block3(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Thẻ tài khoản đang đăng nhập.
+  Widget block1() {
+    return FutureBuilder<Users>(
+      future: _hoSo,
+      builder: (context, snapshot) {
+        final taiKhoan = snapshot.data ?? taiKhoanDangNhap;
+        final ten = taiKhoan?.tenHienThi ?? 'Tài khoản ShopEasy';
+        final email = taiKhoan?.email ?? '';
+        final coTen = ten.isNotEmpty && ten != email;
+        final cacTu = ten.split(' ').where((tu) => tu.isNotEmpty).toList();
+        final chuCai = cacTu.length > 1
+            ? '${cacTu[cacTu.length - 2].characters.first}${cacTu.last.characters.first}'
+            : ten.characters.take(2).join();
+        final vaiTro = _laAdmin ? 'Quản trị viên' : 'Khách hàng';
+        final mauVaiTro = _laAdmin ? const Color(0xFF513B70) : _mauNau;
+
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFFF4E5D7), Color(0xFFFBF1E7)],
+            ),
+            borderRadius: BorderRadius.circular(19),
+            border: Border.all(color: _mauVien),
+          ),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 27,
+                backgroundColor: _mauNau,
+                foregroundColor: Colors.white,
+                child: coTen
+                    ? Text(
+                        chuCai.toUpperCase(),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      )
+                    : const Icon(Icons.person_outline),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ten,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (coTen && email.isNotEmpty)
+                      Text(email, style: const TextStyle(color: _mauChuPhu)),
+                    const SizedBox(height: 8),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: _laAdmin ? const Color(0xFFF7F0FF) : _mauThe,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          vaiTro,
+                          style: TextStyle(
+                            color: mauVaiTro,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const Divider(),
-              ListTile(
-                title: const Text('Lựa chọn 1'),
-                onTap: () => Navigator.pop(context),
-              ),
-              ListTile(
-                title: const Text('Lựa chọn 2'),
-                onTap: () => Navigator.pop(context),
               ),
             ],
           ),
@@ -234,34 +142,105 @@ class _CaiDatScreenState extends State<CaiDatScreen> {
     );
   }
 
-  // Hàm hiển thị AlertDialog khi bấm nút Đăng xuất
-  void _showLogoutDialog(BuildContext context) {
-    showDialog(
+  // Mỗi vai trò có lối vào đơn hàng riêng.
+  Widget block2() {
+    return Card(
+      margin: EdgeInsets.zero,
+      color: _mauThe,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(17),
+        side: const BorderSide(color: _mauVien),
+      ),
+      child: Column(
+        children: [
+          _mucCaiDat(
+            icon: Icons.person_outline,
+            tieuDe: 'Thông tin của tôi',
+            moTa: 'Họ tên và email tài khoản',
+            trang: Myin4(hoSo: _hoSo, laAdmin: _laAdmin),
+          ),
+          const Divider(height: 1, color: _mauVien),
+          if (_laAdmin)
+            _mucCaiDat(
+              icon: Icons.assignment_outlined,
+              tieuDe: 'Quản lý đơn hàng',
+              moTa: 'Xem các đơn cần duyệt',
+              trang: const TrangDonHangAdmin(),
+            )
+          else
+            _mucCaiDat(
+              icon: Icons.receipt_long_outlined,
+              tieuDe: 'Đơn hàng của tôi',
+              moTa: 'Xem lịch sử và trạng thái đơn',
+              trang: const TrangDonHangCuaToi(),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget block3() {
+    return OutlinedButton.icon(
+      onPressed: _xacNhanDangXuat,
+      icon: const Icon(Icons.logout),
+      label: const Text('Đăng xuất'),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: _mauDo,
+        backgroundColor: _mauThe,
+        side: const BorderSide(color: Color(0xFFDEAFA8)),
+        minimumSize: const Size.fromHeight(46),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  Widget _mucCaiDat({
+    required IconData icon,
+    required String tieuDe,
+    required String moTa,
+    required Widget trang,
+  }) {
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: const Color(0xFFF4E6D7),
+        foregroundColor: _mauNau,
+        child: Icon(icon, size: 21),
+      ),
+      title: Text(tieuDe, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: Text(moTa, style: const TextStyle(color: _mauChuPhu)),
+      trailing: const Icon(Icons.chevron_right, color: _mauNau),
+      onTap: () =>
+          Navigator.of(context)
+              .push<void>(MaterialPageRoute<void>(builder: (_) => trang)),
+    );
+  }
+
+  Future<void> _xacNhanDangXuat() async {
+    final dongY = await showDialog<bool>(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Xác nhận'),
-          content: const Text('Bạn có chắc chắn muốn đăng xuất không?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Hủy'),
-            ),
-            TextButton(
-              onPressed: () {
-                dangXuat();
-                Navigator.of(context).pop();
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LoginPage()),
-                  (_) => false,
-                );
-              },
-              child: const Text('Đồng ý', style: TextStyle(color: Colors.red)),
-            ),
-          ],
-        );
-      },
+      builder: (context) => AlertDialog(
+        title: const Text('Đăng xuất?'),
+        content: const Text('Bạn có muốn đăng xuất khỏi ShopEasy?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Hủy'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Đăng xuất', style: TextStyle(color: _mauDo)),
+          ),
+        ],
+      ),
+    );
+    if (dongY != true || !mounted) return;
+
+    dangXuat();
+    Navigator.of(context).pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+      (_) => false,
     );
   }
 }
