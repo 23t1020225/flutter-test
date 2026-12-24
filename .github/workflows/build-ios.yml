@@ -24,7 +24,7 @@ jobs:
         working-directory: shop_easy
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Flutter (stable)
         uses: subosito/flutter-action@v2
@@ -80,7 +80,7 @@ jobs:
           ls -lh shop_easy-unsigned.ipa
 
       - name: Upload .ipa artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: shop_easy-ios-ipa
           path: shop_easy/build/ios/ipa/shop_easy-unsigned.ipa
