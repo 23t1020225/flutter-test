@@ -24,29 +24,24 @@ class ProductCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // BÊN TRÁI: Ảnh, nhãn giảm giá và icon yêu thích
+              // BÊN TRÁI: Ảnh sản phẩm
               SizedBox(
                 width: 120,
                 height: 120,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.network(
-                        product['imageUrl'] as String,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Center(
-                            child: Icon(
-                              product['icon'] as IconData,
-                              size: 48,
-                              color: Colors.blue,
-                            ),
-                          );
-                        },
-                      ),
-                    ],
+                  child: Image.network(
+                    product['imageUrl'] as String,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Center(
+                        child: Icon(
+                          Icons.image_outlined,
+                          size: 48,
+                          color: Colors.blue,
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),

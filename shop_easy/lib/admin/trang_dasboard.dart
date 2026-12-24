@@ -482,17 +482,9 @@ class _TrangQuanTriPageState extends State<TrangQuanTriPage> {
     if (ketQua is! Map<String, dynamic>) return;
 
     final anh = ketQua['thumbnail'] as String;
+    ketQua['images'] = [if (anh.isNotEmpty) anh];
     if (sp == null) {
-      ketQua.addAll({
-        'images': [if (anh.isNotEmpty) anh],
-        'discountPercentage': 0,
-        'rating': 5.0,
-      });
-    } else if (anh != sp.thumbnail) {
-      ketQua['images'] = [
-        if (anh.isNotEmpty) anh,
-        ...sp.images.where((url) => url != sp.thumbnail && url != anh),
-      ];
+      ketQua.addAll({'discountPercentage': 0, 'rating': 5.0});
     }
 
     await _capNhatSanPham(

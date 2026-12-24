@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shop_easy/API/api.dart';
 import 'package:shop_easy/data/product.dart';
-import 'package:shop_easy/exercises/trang_cai_dat.dart';
-import 'package:shop_easy/exercises/trang_ho_so.dart';
 import 'package:shop_easy/screens/trang_don_hang_cua_toi.dart';
 import 'package:shop_easy/screens/trang_gio_hang.dart';
 import 'package:shop_easy/widgets/the_san_pham.dart';
@@ -11,12 +9,10 @@ import 'package:shop_easy/screens/trang_chi_tiet_san_pham.dart';
 class DanhSachPage extends StatefulWidget {
   const DanhSachPage({
     super.key,
-    this.trongTab = false,
     this.sanPham,
     this.onMoGioHang,
   });
 
-  final bool trongTab;
   final Future<List<Product>>? sanPham;
   final VoidCallback? onMoGioHang;
 
@@ -62,7 +58,6 @@ class _DanhSachPageState extends State<DanhSachPage> {
           ],
         ),
       ),
-      bottomNavigationBar: widget.trongTab ? null : block5(),
     );
   }
 
@@ -146,28 +141,24 @@ class _DanhSachPageState extends State<DanhSachPage> {
 
   // Block 2: Ô tìm kiếm
   Widget block2() {
-    return Column(
-      children: [
-        TextField(
-          onChanged: (value) {
-            setState(() {
-              _searchText = value.toLowerCase();
-            });
-          },
-          decoration: InputDecoration(
-            hintText: 'Tìm kiếm sản phẩm...',
-            prefixIcon: const Icon(Icons.search),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(24),
-              borderSide: const BorderSide(color: Color(0xFF8B5E3C)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(24),
-              borderSide: const BorderSide(color: Color(0xFF8B5E3C), width: 2),
-            ),
-          ),
+    return TextField(
+      onChanged: (value) {
+        setState(() {
+          _searchText = value.toLowerCase();
+        });
+      },
+      decoration: InputDecoration(
+        hintText: 'Tìm kiếm sản phẩm...',
+        prefixIcon: const Icon(Icons.search),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Color(0xFF8B5E3C)),
         ),
-      ],
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Color(0xFF8B5E3C), width: 2),
+        ),
+      ),
     );
   }
 
@@ -255,7 +246,6 @@ class _DanhSachPageState extends State<DanhSachPage> {
                 'description': product.description,
                 'category': product.category,
                 'imageUrl': product.thumbnail,
-                'icon': Icons.image_outlined,
                 'images': product.images,
                 'price':
                     '${product.price.round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (match) => '${match[1]}.')} đ',
@@ -278,62 +268,14 @@ class _DanhSachPageState extends State<DanhSachPage> {
   Widget productCard(BuildContext context, Map<String, dynamic> product) {
     return ProductCard(
       product: product,
-      onTap: () async {
-        try {
-          final getid = await getSPById(product['id'] as int);
-          if (!context.mounted) return;
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ChiTietSP(product: product),
-            ),
-          );
-        } catch (e) {
-          if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Lỗi khi lấy dữ liệu sản phẩm.')),
-          );
-        }
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ChiTietSP(product: product),
+          ),
+        );
       },
-    );
-  }
-
-  // Block 5: Thanh điều hướng dưới
-  Widget block5() {
-    return NavigationBar(
-      indicatorColor: Colors.transparent,
-      destinations: [
-        const NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          label: 'Trang chủ',
-        ),
-        NavigationDestination(
-          icon: IconButton(
-            tooltip: 'Danh sách sản phẩm',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const AddGioHang()),
-              );
-            },
-            icon: const Icon(Icons.shopping_cart_outlined),
-          ),
-          label: 'Giỏ hàng',
-        ),
-        NavigationDestination(
-          icon: IconButton(
-            tooltip: 'Cài đặt',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const CaiDatScreen()),
-              );
-            },
-            icon: const Icon(Icons.settings_outlined),
-          ),
-          label: 'Cài đặt',
-        ),
-      ],
     );
   }
 }

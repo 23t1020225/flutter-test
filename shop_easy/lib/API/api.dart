@@ -1,14 +1,14 @@
-import 'package:dio/dio.dart';
 import 'package:shop_easy/API/ket_noi_supabase.dart';
 import 'package:shop_easy/API/api_admin.dart' show kiemTraAdmin;
 import 'package:shop_easy/data/Users.dart';
 import 'package:shop_easy/data/don_hang.dart';
 import 'package:shop_easy/data/product.dart';
 
-({Users taiKhoan, bool laAdmin})? _phienDangNhap;
+Users? _taiKhoanDangNhap;
+bool _laQuanTriVien = false;
 
-Users? get taiKhoanDangNhap => _phienDangNhap?.taiKhoan;
-bool get laQuanTriVien => _phienDangNhap?.laAdmin ?? false;
+Users? get taiKhoanDangNhap => _taiKhoanDangNhap;
+bool get laQuanTriVien => _laQuanTriVien;
 
 Future<bool> guidata1(String email, String password) async {
   dangXuat();
@@ -21,35 +21,30 @@ Future<bool> guidata1(String email, String password) async {
   final accessToken = response.data?['access_token'];
   final user = response.data?['user'];
   final userId = user is Map ? user['id'] : null;
-  if (user is! Map ||
-      userId is! String ||
-      accessToken is! String ||
-      accessToken.isEmpty) {
+  if (user is! Map ||userId is! String ||accessToken is! String ||accessToken.isEmpty) {
     throw Exception('Đăng nhập thất bại.');
   }
 
-  final authorization = 'Bearer $accessToken';
-  final laAdmin = await kiemTraAdmin(userId, authorization);
+  supabaseDio.options.headers['Authorization'] = 'Bearer $accessToken';
+  final laAdmin = await kiemTraAdmin(userId);
   final thongTin = user['user_metadata'];
   final ten = thongTin is Map
       ? thongTin['full_name'] ?? thongTin['name']
       : null;
   final emailTaiKhoan = user['email'];
-  supabaseDio.options.headers['Authorization'] = authorization;
-  _phienDangNhap = (
-    taiKhoan: Users.fromJson({
-      'id': userId,
-      'email': emailTaiKhoan is String ? emailTaiKhoan : email.trim(),
-      'first_name': ten is String ? ten : '',
-    }),
-    laAdmin: laAdmin,
-  );
+  _taiKhoanDangNhap = Users.fromJson({
+    'id': userId,
+    'email': emailTaiKhoan is String ? emailTaiKhoan : email.trim(),
+    'first_name': ten is String ? ten : '',
+  });
+  _laQuanTriVien = laAdmin;
   return laAdmin;
 }
 
 void dangXuat() {
   supabaseDio.options.headers.remove('Authorization');
-  _phienDangNhap = null;
+  _taiKhoanDangNhap = null;
+  _laQuanTriVien = false;
 }
 
 Future<List<Product>> getSP() async {
@@ -118,32 +113,19 @@ Future<List<DonHang>> layDonHangCuaToi() async {
   return layDanhSachDonHang(idKhachHang: uid);
 }
 
-Future<List<DonHang>> layDanhSachDonHang({required String? idKhachHang}) async {
-  const soDonMoiLuot = 100;
-  final danhSach = <DonHang>[];
-  final authorization = supabaseDio.options.headers['Authorization'];
-  final options = Options(
-    headers: {if (authorization != null) 'Authorization': authorization},
+Future<List<DonHang>> layDanhSachDonHang({String? idKhachHang}) async {
+  final response = await supabaseDio.get<List<dynamic>>(
+    '/rest/v1/orders',
+    queryParameters: {
+      'select':
+          'id,user_id,status,created_at,shipping_fee,total,'
+          'order_items(product_name,quantity,unit_price)',
+      if (idKhachHang != null) 'user_id': 'eq.$idKhachHang',
+      'order': 'created_at.desc',
+    },
   );
-
-  while (true) {
-    final response = await supabaseDio.get<List<dynamic>>(
-      '/rest/v1/orders',
-      queryParameters: {
-        'select':
-            'id,user_id,status,created_at,shipping_fee,total,'
-            'order_items(product_name,quantity,unit_price)',
-        if (idKhachHang != null) 'user_id': 'eq.$idKhachHang',
-        'order': 'created_at.desc,id.desc',
-        'limit': soDonMoiLuot,
-        'offset': danhSach.length,
-      },
-      options: options,
-    );
-    final cacDon = response.data ?? [];
-    danhSach.addAll(
-      cacDon.map((don) => DonHang.fromJson(don as Map<String, dynamic>)),
-    );
-    if (cacDon.length < soDonMoiLuot) return danhSach;
-  }
+  final cacDon = response.data ?? [];
+  return cacDon
+      .map((don) => DonHang.fromJson(don as Map<String, dynamic>))
+      .toList();
 }

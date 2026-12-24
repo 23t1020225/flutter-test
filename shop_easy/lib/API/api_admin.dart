@@ -1,12 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:shop_easy/API/ket_noi_supabase.dart';
 
-Future<bool> kiemTraAdmin(String userId, String authorization) async {
+Future<bool> kiemTraAdmin(String userId) async {
   try {
     final response = await supabaseDio.get<List<dynamic>>(
       '/rest/v1/admin_users',
       queryParameters: {'select': 'user_id', 'user_id': 'eq.$userId'},
-      options: Options(headers: {'Authorization': authorization}),
     );
     return (response.data ?? []).isNotEmpty;
   } on DioException {

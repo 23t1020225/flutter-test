@@ -23,7 +23,7 @@ class _TrangDonHangAdminState extends State<TrangDonHangAdmin> {
   @override
   void initState() {
     super.initState();
-    _futureDonHang = layDanhSachDonHang(idKhachHang: null);
+    _futureDonHang = layDanhSachDonHang();
   }
 
   @override
@@ -180,7 +180,7 @@ class _TrangDonHangAdminState extends State<TrangDonHangAdmin> {
   }
 
   void _taiLai() {
-    setState(() => _futureDonHang = layDanhSachDonHang(idKhachHang: null));
+    setState(() => _futureDonHang = layDanhSachDonHang());
   }
 
   void _xemChiTiet(DonHang don) {
@@ -223,7 +223,7 @@ class _TrangDonHangAdminState extends State<TrangDonHangAdmin> {
       if (mounted) {
         setState(() {
           _dangXuLy = false;
-          _futureDonHang = layDanhSachDonHang(idKhachHang: null);
+          _futureDonHang = layDanhSachDonHang();
         });
       }
     }

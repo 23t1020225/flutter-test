@@ -1,10 +1,8 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:shop_easy/API/api.dart';
-import 'package:shop_easy/exercises/trang_ho_so.dart';
-import 'package:shop_easy/screens/trang_don_hang_cua_toi.dart' show TrangDonHangCuaToi;
+import 'package:shop_easy/screens/trang_don_hang_cua_toi.dart';
 
 class AddGioHang extends StatefulWidget {
   const AddGioHang({super.key, this.productId, this.onTiepTucMuaSam});
@@ -18,8 +16,7 @@ class AddGioHang extends StatefulWidget {
 
 class _AddGioHangState extends State<AddGioHang> {
   static const mauChinh = Color(0xFF6F3829);
-  static final _dangThanhToan = ValueNotifier(false);
-  static ({String gio, String ma})? _yeuCauDatHang;
+  bool _dangThanhToan = false;
   // Danh sách sản phẩm trong giỏ (static để giữ dữ liệu khi chuyển trang)
   static final List products = [];
   @override
@@ -60,32 +57,22 @@ class _AddGioHangState extends State<AddGioHang> {
   }
 
   Future<void> _thanhToan() async {
-    if (_dangThanhToan.value || products.isEmpty) return;
-    _dangThanhToan.value = true;
+    if (_dangThanhToan || products.isEmpty) return;
+    setState(() => _dangThanhToan = true);
 
     try {
-      final soLuongDat = Map<Object, int>.identity();
-      final items = products.map((p) {
-        final soLuong = p['quantity'] as int;
-        soLuongDat[p] = soLuong;
-        return {'product_id': p['id'] as int, 'quantity': soLuong};
-      }).toList();
-
+      final items = products
+          .map((p) => {'product_id': p['id'] as int, 'quantity': p['quantity'] as int})
+          .toList();
       final tongTien = subtotal + shipping;
       await datHang(
         items,
-        maYeuCau: _layMaYeuCau(items, tongTien),
+        maYeuCau: _taoMaYeuCau(),
         tongTien: tongTien,
       );
 
-      _yeuCauDatHang = null;
-      // Giữ lại sản phẩm được thêm trong lúc chờ lưu đơn.
-      products.removeWhere((p) {
-        final conLai = (p['quantity'] as int) - (soLuongDat[p] ?? 0);
-        p['quantity'] = conLai;
-        return conLai <= 0;
-      });
-      AddGioHang.soLuongGioHang.value = totalQuantity;
+      products.clear();
+      AddGioHang.soLuongGioHang.value = 0;
 
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -96,22 +83,17 @@ class _AddGioHangState extends State<AddGioHang> {
         const SnackBar(content: Text('Đặt hàng thất bại. Vui lòng thử lại.')),
       );
     } finally {
-      _dangThanhToan.value = false;
+      if (mounted) setState(() => _dangThanhToan = false);
     }
   }
 
-  // Lấy mã UUID gửi cho Supabase khi đặt hàng.
-  String _layMaYeuCau(List<Map<String, int>> items, int tongTien) {
-    final gio = jsonEncode([taiKhoanDangNhap?.id, items, tongTien]);
-    final yeuCauCu = _yeuCauDatHang;
-    if (yeuCauCu != null && yeuCauCu.gio == gio) return yeuCauCu.ma;
+  // Tạo mã UUID v4 gửi cho Supabase khi đặt hàng.
+  String _taoMaYeuCau() {
     final random = Random.secure();
     final kyTu = List.generate(32, (_) => random.nextInt(16).toRadixString(16));
     kyTu[12] = '4';
     kyTu[16] = (8 + random.nextInt(4)).toRadixString(16);
-    final ma = kyTu.join();
-    _yeuCauDatHang = (gio: gio, ma: ma);
-    return ma;
+    return kyTu.join();
   }
 
   // Tính tổng số lượng sản phẩm
@@ -149,20 +131,17 @@ class _AddGioHangState extends State<AddGioHang> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _dangThanhToan,
-      builder: (context, child) => Scaffold(
-        appBar: block0(context),
-        body: products.isEmpty
-            ? block4()
-            : Column(
-                children: [
-                  block1(),
-                  Expanded(child: block2()),
-                ],
-              ),
-        bottomNavigationBar: products.isEmpty ? null : block3(),
-      ),
+    return Scaffold(
+      appBar: block0(context),
+      body: products.isEmpty
+          ? block4()
+          : Column(
+              children: [
+                block1(),
+                Expanded(child: block2()),
+              ],
+            ),
+      bottomNavigationBar: products.isEmpty ? null : block3(),
     );
   }
 
@@ -334,7 +313,10 @@ class _AddGioHangState extends State<AddGioHang> {
                               Icons.delete_outline,
                               color: Colors.grey,
                             ),
-                            onPressed: () => setState(() => products.remove(p)),
+                            onPressed: () {
+                              setState(() => products.remove(p));
+                              AddGioHang.soLuongGioHang.value = totalQuantity;
+                            },
                           ),
                         ],
                       ),
@@ -351,7 +333,11 @@ class _AddGioHangState extends State<AddGioHang> {
                                 icon: const Icon(Icons.remove_circle_outline),
                                 color: mauChinh,
                                 onPressed: quantity > 1
-                                    ? () => setState(() => p['quantity']--)
+                                    ? () {
+                                        setState(() => p['quantity']--);
+                                        AddGioHang.soLuongGioHang.value =
+                                            totalQuantity;
+                                      }
                                     : null,
                               ),
                               Text('$quantity'),
@@ -394,7 +380,10 @@ class _AddGioHangState extends State<AddGioHang> {
             ),
             child: const Icon(Icons.delete_outline, color: Colors.white),
           ),
-          onDismissed: (_) => setState(() => products.remove(p)),
+          onDismissed: (_) {
+            setState(() => products.remove(p));
+            AddGioHang.soLuongGioHang.value = totalQuantity;
+          },
           child: card,
         );
       },
@@ -454,7 +443,7 @@ class _AddGioHangState extends State<AddGioHang> {
               height: 46,
               child: FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: mauChinh),
-                onPressed: _dangThanhToan.value ? null : _thanhToan,
+                onPressed: _dangThanhToan ? null : _thanhToan,
                 child: const Text('Thanh toán'),
               ),
             ),

@@ -35,28 +35,23 @@ class _ChiTietSPState extends State<ChiTietSP> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints.expand(),
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        block1(context),
-                        if (_images.length > 1) block2(),
-                        block3(),
-                        block4(),
-                      ],
-                    ),
-                  ),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    block1(context),
+                    if (_images.length > 1) block2(),
+                    block3(),
+                    block4(),
+                  ],
                 ),
-                block5(context),
-              ],
+              ),
             ),
-          ),
+            block5(context),
+          ],
         ),
       ),
     );
@@ -77,15 +72,6 @@ class _ChiTietSPState extends State<ChiTietSP> {
                 tooltip: 'Quay lại',
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.arrow_back, size: 20, color: _mauNau),
-              ),
-              IconButton(
-                tooltip: 'Yêu thích',
-                onPressed: () {},
-                icon: const Icon(
-                  Icons.favorite_border,
-                  size: 20,
-                  color: _mauNau,
-                ),
               ),
             ],
           ),

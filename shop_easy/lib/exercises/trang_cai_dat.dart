@@ -7,9 +7,8 @@ import 'package:shop_easy/screens/trang_dang_nhap.dart';
 import 'package:shop_easy/screens/trang_don_hang_cua_toi.dart';
 
 class CaiDatScreen extends StatefulWidget {
-  const CaiDatScreen({super.key, this.trongTab = false, this.laAdmin});
+  const CaiDatScreen({super.key, this.laAdmin});
 
-  final bool trongTab;
   final bool? laAdmin;
 
   @override
@@ -37,7 +36,7 @@ class _CaiDatScreenState extends State<CaiDatScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: !widget.trongTab,
+        automaticallyImplyLeading: false,
         title: const Text('Cài đặt'),
       ),
       body: Align(

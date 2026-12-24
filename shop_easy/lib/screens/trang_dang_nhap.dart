@@ -87,15 +87,12 @@ class _LoginPageState extends State<LoginPage> {
           ],
         ),
         const SizedBox(height: 20),
-        Semantics(
-          header: true,
-          child: const Text(
-            'Đăng nhập',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              color: _mauChu,
-            ),
+        const Text(
+          'Đăng nhập',
+          style: TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            color: _mauChu,
           ),
         ),
         const SizedBox(height: 4),
@@ -215,7 +212,6 @@ class _LoginPageState extends State<LoginPage> {
       MaterialPageRoute<void>(
         builder: (_) => TrangChuPage(
           sanPham: getSP(),
-          onChonDanhMuc: (_) {},
           laAdmin: laAdmin,
         ),
       ),

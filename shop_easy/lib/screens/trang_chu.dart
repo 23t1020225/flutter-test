@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shop_easy/admin/trang_dasboard.dart';
 import 'package:shop_easy/data/product.dart';
 import 'package:shop_easy/exercises/trang_cai_dat.dart';
-import 'package:shop_easy/exercises/trang_ho_so.dart';
 import 'package:shop_easy/screens/trang_danh_sach_san_pham.dart';
 import 'package:shop_easy/screens/trang_don_hang_cua_toi.dart';
 import 'package:shop_easy/screens/trang_gio_hang.dart';
@@ -11,12 +10,10 @@ class TrangChuPage extends StatefulWidget {
   const TrangChuPage({
     super.key,
     required this.sanPham,
-    required this.onChonDanhMuc,
     this.laAdmin = false,
   });
 
   final Future<List<Product>> sanPham;
-  final ValueChanged<String> onChonDanhMuc;
   final bool laAdmin;
 
   @override
@@ -66,7 +63,6 @@ class _TrangChuPageState extends State<TrangChuPage> {
             ],
           ),
           DanhSachPage(
-            trongTab: true,
             sanPham: widget.sanPham,
             onMoGioHang: () => _doiTab(2),
           ),
@@ -74,7 +70,7 @@ class _TrangChuPageState extends State<TrangChuPage> {
             AddGioHang(onTiepTucMuaSam: () => _doiTab(1))
           else
             const SizedBox.shrink(),
-          CaiDatScreen(trongTab: true, laAdmin: widget.laAdmin),
+          CaiDatScreen(laAdmin: widget.laAdmin),
           if (widget.laAdmin)
             TrangQuanTriPage(sanPhamBanDau: widget.sanPham),
         ],
@@ -192,10 +188,7 @@ class _TrangChuPageState extends State<TrangChuPage> {
                       backgroundColor: _mauKem,
                       foregroundColor: _mauNau,
                     ),
-                    onPressed: () {
-                      widget.onChonDanhMuc('Tất cả');
-                      _doiTab(1);
-                    },
+                    onPressed: () => _doiTab(1),
                     child: const Text('Xem sản phẩm'),
                   ),
                 ],
@@ -232,9 +225,7 @@ class _TrangChuPageState extends State<TrangChuPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
-                  onTap: () {
-                    widget.onChonDanhMuc(ten);
-                  },
+                  onTap: () => _doiTab(1),
                   child: Column(
                     children: [
                       ClipRRect(
