@@ -3,6 +3,7 @@ import 'package:shop_easy/API/api.dart' show getSP;
 import 'package:shop_easy/API/api_admin.dart';
 import 'package:shop_easy/admin/trang_don_hang.dart';
 import 'package:shop_easy/data/product.dart';
+import 'package:shop_easy/admin/trang_tai_khoan.dart';
 
 class TrangQuanTriPage extends StatefulWidget {
   const TrangQuanTriPage({super.key, this.sanPhamBanDau});
@@ -121,6 +122,17 @@ class _TrangQuanTriPageState extends State<TrangQuanTriPage> {
           },
           icon: const Icon(Icons.receipt_long_outlined, size: 18),
           label: const Text('Đơn hàng'),
+        ),
+        TextButton.icon(
+          style: TextButton.styleFrom(foregroundColor: _mauNau),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const TrangTaiKhoan()),
+            );
+          },
+          icon: const Icon(Icons.people_outline, size: 18),
+          label: const Text('Tài khoản'),
         ),
       ],
     );

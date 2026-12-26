@@ -65,23 +65,30 @@ class _LoginPageState extends State<LoginPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
-            DecoratedBox(
+            Container(
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: _mauNau,
-                borderRadius: BorderRadius.all(Radius.circular(12)),
+                color: const Color(0xFFF3E6D7),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: Padding(
-                padding: EdgeInsets.all(9),
-                child: Icon(Icons.shopping_bag_outlined, color: Colors.white),
+              child: const Icon(
+                Icons.storefront_outlined,
+                size: 19,
+                color: Color(0xFF743E2D),
               ),
             ),
-            SizedBox(width: 12),
-            Flexible(
+            const SizedBox(width: 8),
+            const Flexible(
               child: Text(
-                'Shop Easy',
-                style: TextStyle(color: _mauNau, fontWeight: FontWeight.w700),
+                'ShopHuyTran',
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Color(0xFF743E2D),
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -210,10 +217,7 @@ class _LoginPageState extends State<LoginPage> {
     await Navigator.push<void>(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => TrangChuPage(
-          sanPham: getSP(),
-          laAdmin: laAdmin,
-        ),
+        builder: (_) => TrangChuPage(sanPham: getSP(), laAdmin: laAdmin),
       ),
     );
     if (mounted) dangXuat();
@@ -231,7 +235,7 @@ class _LoginPageState extends State<LoginPage> {
         TextButton(
           style: TextButton.styleFrom(foregroundColor: _mauNau),
           onPressed: _dangGui ? null : _moTrangTaoTaiKhoan,
-          child: const Text('Tạo tài khoản'),
+          child: const Text('Tạo tài khoản', style: TextStyle(fontWeight: FontWeight.bold)),
         ),
       ],
     );

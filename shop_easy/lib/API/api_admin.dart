@@ -41,3 +41,11 @@ Future<bool> capNhatTrangThaiDon(String id, {required bool duyet}) async {
   );
   return response.data?.isNotEmpty ?? false;
 }
+
+Future<List<dynamic>> layTaiKhoan() async {
+  final response = await supabaseDio.post(
+    '/rest/v1/rpc/lay_tai_khoan',
+  );
+
+  return response.data;
+}

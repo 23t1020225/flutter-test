@@ -9,7 +9,7 @@ class Users {
   final String image;
 
   String get tenHienThi {
-    final hoTen = '${firstName.trim()} ${lastName.trim()}'.trim();
+    final hoTen = '${lastName.trim()} ${firstName.trim()}'.trim();
     if (hoTen.isNotEmpty) return hoTen;
     if (username.trim().isNotEmpty) return username.trim();
     return email;

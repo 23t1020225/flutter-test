@@ -21,7 +21,10 @@ Future<bool> guidata1(String email, String password) async {
   final accessToken = response.data?['access_token'];
   final user = response.data?['user'];
   final userId = user is Map ? user['id'] : null;
-  if (user is! Map ||userId is! String ||accessToken is! String ||accessToken.isEmpty) {
+  if (user is! Map ||
+      userId is! String ||
+      accessToken is! String ||
+      accessToken.isEmpty) {
     throw Exception('Đăng nhập thất bại.');
   }
 
@@ -83,10 +86,17 @@ Future<Users> getProfile() async {
   });
 }
 
-Future<bool> dangKy(String email, String matKhau) async {
+Future<bool> dangKy(String email, String matKhau, String hoTen) async {
+  final tachTen = hoTen.trim().split(RegExp(r'\s+'));
+  final ten = tachTen.removeLast();
+  final ho = tachTen.join(' ');
   final response = await supabaseDio.post<Map<String, dynamic>>(
     '/auth/v1/signup',
-    data: {'email': email.trim(), 'password': matKhau},
+    data: {
+      'email': email.trim(),
+      'password': matKhau,
+      'data': {'full_name': hoTen.trim(), 'first_name': ten, 'last_name': ho},
+    },
   );
   final accessToken = response.data?['access_token'] as String?;
   return accessToken == null || accessToken.isEmpty;
